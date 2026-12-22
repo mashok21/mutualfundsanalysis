@@ -1,67 +1,44 @@
-# Mutual Fund Analysis
+# Mutual fund analysis
 
-A modular Python project for analyzing mutual fund scheme characteristics.
-The project covers descriptive analysis, structural PCA, unsupervised
-clustering, contemporaneous explanatory analysis, and a governed next-month
-forecasting exercise on scheme-level panel data.
+**Can the characteristics that distinguish funds also predict their returns next month?**
 
----
+On the final chronological holdout, **none of the fitted models improved on a simple forecast of zero return**. Ridge performed best among the fitted models. The result applies to the tested sample and period. The holdout is closed.
 
-## Data
+The project separates three questions:
 
-The underlying dataset is proprietary and is **not included** in this
-repository. `data/raw/`, `data/interim/`, and `data/processed/` are present
-only as empty, git-ignored directories; see `data/README.md` for a
-description of their intended contents and the data-processing lifecycle.
+| Question | Method | Interpretation |
+| --- | --- | --- |
+| Which portfolios look alike? | [Structural PCA](src/mutual_fund_ml/pca.py) and [clustering](src/mutual_fund_ml/clustering.py) | Similarity in portfolio characteristics |
+| What moves with returns in the same month? | Regression and collinearity diagnostics | Association within a period |
+| What could have been predicted beforehand? | Chronological evaluation against simple baselines | Performance on later observations |
 
-To use this project you must supply your own compatible dataset and update
-`config/config.yaml` accordingly.
+## Try the method with fictional funds
 
----
+![Three groups of fictional portfolios projected onto two principal components](examples/groups.png)
 
-## Repository contents
+Each dot is one of [90 simulated portfolios](examples/fictional_funds.csv). The [example](examples/demo.py) standardises large-cap exposure, top-ten concentration and turnover before fitting two principal components and grouping funds with K-means.
 
-This initial publication is intentionally conservative. It contains:
+The highest-turnover group averages about 92% turnover. The group with the largest large-cap allocation averages about 30% turnover. We deliberately generated three distinct profiles and set the cluster count to three. This illustrates the method only. No returns enter this example.
 
-```
-.
-├── config/
-│   └── config.yaml            # Centralized project parameters
-├── data/
-│   └── README.md               # Description of the data lifecycle (no data)
-├── docs/
-│   └── linux_migration_report.md
-├── src/
-│   └── mutual_fund_ml/          # Reusable pipeline package
-├── tests/                       # Automated unit and integration tests
-├── run_pipeline.py              # Command-line pipeline orchestrator
-├── run_ensemble_validation.py   # Ensemble-model validation utility
-├── run_final_evaluation.py      # Final-holdout evaluation entry point
-├── run_tests.py                 # Standalone test runner
-├── pyproject.toml
-└── requirements.txt
-```
-
-Detailed analysis notebooks and extended methodology/report documents are
-retained locally pending a separate confidentiality and methodology review,
-and are not part of this initial commit.
-
----
-
-## Installation (Linux)
+From the repository root, in a fresh Python environment:
 
 ```bash
-python -m venv .venv
-source .venv/bin/activate
-pip install -r requirements.txt
-pip install -e .
+python -m pip install -r requirements.txt
+python -m pip install -e .
+python examples/demo.py
+python -m pytest -q
 ```
 
-## Running tests
+The demo regenerates the CSV and chart using a fixed seed. It requires no private data and never runs the forecasting evaluation.
 
-```bash
-python -m pytest -v
-```
+## Research pipeline
+
+The original scheme-level data are proprietary. For a compatible dataset, see the [data lifecycle](data/README.md), [ingestion protocol](docs/data_ingestion_protocol.md) and [configuration](config/config.yaml). The synthetic CSV above only supports the illustrative example.
+
+- [Pipeline entry point](run_pipeline.py) and [reusable modules](src/mutual_fund_ml/)
+- [Tests](tests/) including [leakage checks](tests/test_leakage.py)
+- [PCA and forecasting audit](docs/audit_findings_pca_reconciliation.md) covering variable selection and time splits. Some referenced working papers are outside this public repository.
+- [Migration notes](docs/linux_migration_report.md)
 
 ## Safe validation
 
@@ -100,8 +77,6 @@ return prediction.
 
 ---
 
-## Project origin
+---
 
-This Linux-native repository was migrated from a prior local working copy.
-The former working copy is retained only as a read-only backup and is not
-part of this repository's history.
+[Ashok M](https://mashok21.com/) | [Research](https://mashok21.com/research) | [Technical projects](https://mashok21.com/tech-stack)
