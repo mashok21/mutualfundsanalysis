@@ -22,6 +22,7 @@ from mutual_fund_ml.clustering import fit_kmeans_model, fit_hierarchical_model, 
 from mutual_fund_ml.linear_models import fit_naive_baseline, fit_ols_statsmodels, fit_ridge_cv, fit_elasticnet_cv
 from mutual_fund_ml.tree_models import fit_decision_tree_cv
 from mutual_fund_ml.evaluation import calculate_regression_metrics
+from mutual_fund_ml.baselines import previous_month_returns, scheme_mean_returns
 from mutual_fund_ml.reporting import save_model_comparison, save_predictions_and_residuals
 from mutual_fund_ml.panel_diagnostics import run_panel_diagnostics, save_panel_diagnostics, format_panel_diagnostics, compute_vif_table, save_vif_table
 
@@ -455,16 +456,11 @@ def run_model(mode="explanatory"):
         y_val_zero = np.zeros_like(y_val)
 
         # b. Previous-month-return baseline (Average return at month t)
-        avg_col_idx = feature_cols.index("Average")
-        y_val_prev = X_val[:, avg_col_idx]
+        y_val_prev = previous_month_returns(df_proc.loc[val_mask], df_raw)
 
         # c. Scheme historical-mean baseline (average of training target return within each Scheme Name)
-        scheme_means = pd.DataFrame({
-            "Scheme Name": df_proc.loc[train_mask, "Scheme Name"],
-            "target": y_train
-        }).groupby("Scheme Name")["target"].mean()
+        y_val_scheme_mean = scheme_mean_returns(df_proc.loc[train_mask], df_proc.loc[val_mask])
         overall_train_mean = y_train.mean()
-        y_val_scheme_mean = df_proc.loc[val_mask, "Scheme Name"].map(scheme_means).fillna(overall_train_mean).values
 
         # d. Category historical-mean baseline (average of training target return within each Category)
         # Map categories to means

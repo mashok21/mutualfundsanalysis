@@ -17,6 +17,8 @@ sys.path.insert(0, str(Path(__file__).resolve().parent / "src"))
 from mutual_fund_ml.config import load_config, get_resolved_path
 from mutual_fund_ml.utils import setup_logger, set_seed, ensure_dir
 from mutual_fund_ml.evaluation import calculate_regression_metrics
+from mutual_fund_ml.baselines import previous_month_returns
+from mutual_fund_ml.linear_models import fit_ridge_cv
 
 logger = setup_logger("ensemble_validation", log_file="outputs/ensemble_validation.log")
 
@@ -177,8 +179,8 @@ def main():
     hgb_train_preds = hgb_best.predict(X_train)
 
     # Baselines: Previous-month persistence
-    avg_col_idx = feature_cols.index("Average")
-    y_val_prev = X_val[:, avg_col_idx]
+    df_raw = pd.read_excel(get_resolved_path(config["paths"]["raw_data_dir"]) / config["paths"]["raw_filename"], sheet_name="Rawdata")
+    y_val_prev = previous_month_returns(df_proc.loc[val_mask], df_raw)
 
     # Validation Overall Metrics
     rf_val_metrics = calculate_regression_metrics(y_val, rf_val_preds)
@@ -191,8 +193,7 @@ def main():
     hgb_train_metrics = calculate_regression_metrics(y_train, hgb_train_preds)
 
     # 5. Seen vs Unseen Validation Groups Analysis
-    # Load raw to match category distribution and seen/unseen
-    df_raw = pd.read_excel(get_resolved_path(config["paths"]["raw_data_dir"]) / config["paths"]["raw_filename"], sheet_name="Rawdata")
+    # Use raw data to match category distribution and seen/unseen
     df_raw = df_raw.sort_values(by=["Scheme Name", "TS_Month End"]).reset_index(drop=True)
     df_raw["target"] = df_raw.groupby("Scheme Name")["Average"].shift(-1)
     df_raw["target_month"] = df_raw.groupby("Scheme Name")["TS_Month End"].shift(-1)
@@ -287,14 +288,14 @@ def main():
     report.append("4. SEEN VERSUS UNSEEN SCHEME PERFORMANCE BREAKDOWN (VAL)")
     report.append("--------------------------------------------------------")
 
-    def format_split_breakdown(group_name, mask, X_g, y_g, category_g, months_g, schemes_g):
+    def format_split_breakdown(group_name, mask, y_g, category_g, months_g, schemes_g):
         g_rows = mask.sum()
         g_schemes = len(set(schemes_g[mask]))
         g_mean = np.mean(y_g[mask])
         g_std = np.std(y_g[mask])
 
         # Persistence Baseline
-        g_prev = X_g[mask, avg_col_idx]
+        g_prev = y_val_prev[mask]
         g_prev_mae = mean_absolute_error(y_g[mask], g_prev)
         g_prev_rmse = np.sqrt(mean_squared_error(y_g[mask], g_prev))
         g_prev_r2 = r2_score(y_g[mask], g_prev)
@@ -327,8 +328,8 @@ def main():
         report.append(f"  Category Distribution: {cat_dist_str}")
         report.append(f"  Monthly Observations:  {month_counts_str}\n")
 
-    format_split_breakdown("SEEN SCHEMES (in training)", val_seen_mask, X_val, y_val, val_categories, val_months, val_schemes_list)
-    format_split_breakdown("UNSEEN SCHEMES (newly appeared in validation)", ~val_seen_mask, X_val, y_val, val_categories, val_months, val_schemes_list)
+    format_split_breakdown("SEEN SCHEMES (in training)", val_seen_mask, y_val, val_categories, val_months, val_schemes_list)
+    format_split_breakdown("UNSEEN SCHEMES (newly appeared in validation)", ~val_seen_mask, y_val, val_categories, val_months, val_schemes_list)
 
     report.append("5. TOP FEATURE IMPORTANCE & PERMUTATION IMPORTANCE")
     report.append("-------------------------------------------------")
