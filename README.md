@@ -1,5 +1,7 @@
 # Mutual fund analysis
 
+[![Tests](https://github.com/mashok21/mutualfundsanalysis/actions/workflows/tests.yml/badge.svg)](https://github.com/mashok21/mutualfundsanalysis/actions/workflows/tests.yml)
+
 **Can the characteristics that distinguish funds also predict their returns next month?**
 
 On the final chronological holdout, **none of the fitted models improved on a simple forecast of zero return**. Ridge performed best among the fitted models. The result applies to the tested sample and period. The holdout is closed.
