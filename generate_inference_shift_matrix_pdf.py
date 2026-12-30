@@ -64,9 +64,9 @@ ROWS = [
     ("Hierarchical (Ward) Clustering",
      "Cross-checks the K-Means grouping (cophenetic correlation 0.66). Confirms the 3-tier structure is "
      "robust, not a modeling artifact."),
-    ("Naive Zero-Return / Persistence Baselines",
-     "The simplest possible guess beat every fitted model on the frozen holdout. Sets the true bar any "
-     "forecasting claim must clear."),
+    ("Naive Zero-Return and Persistence Baselines",
+     "Forecasting zero beat every fitted model on the frozen holdout, so it sets the bar any forecasting "
+     "claim must clear. Repeating last month's return had the largest error."),
     ("OLS on Principal Components (PCR)",
      "Fits well in-sample (82% R2) but was never validated on a forecasting holdout. Explanatory only, "
      "not a deployable forecast."),
