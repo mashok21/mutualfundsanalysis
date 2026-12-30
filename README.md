@@ -38,7 +38,7 @@ The demo regenerates the CSV and chart using a fixed seed. It requires no privat
 The original scheme-level data are proprietary. For a compatible dataset, see the [data lifecycle](data/README.md), [ingestion protocol](docs/data_ingestion_protocol.md) and [configuration](config/config.yaml). The synthetic CSV above only supports the illustrative example.
 
 - [Pipeline entry point](run_pipeline.py) and [reusable modules](src/mutual_fund_ml/)
-- [Tests](tests/) including [leakage checks](tests/test_leakage.py)
+- [Tests](tests/) including [leakage checks](tests/test_leakage.py), which run the pipeline on a [fictional panel](tests/fictional_panel.py) and confirm that deliberate leaks are caught. Checks on the private dataset are skipped when it is absent.
 - [PCA and forecasting audit](docs/audit_findings_pca_reconciliation.md) covering variable selection and time splits. Some referenced working papers are outside this public repository.
 - [Migration notes](docs/linux_migration_report.md)
 

@@ -1,56 +1,33 @@
 import ast
-import hashlib
 import re
 from pathlib import Path
 
 import pandas as pd
+import pytest
 
-from mutual_fund_ml.config import load_config, get_resolved_path
-
-
-def _sha256_of_dir(dir_path: Path) -> dict:
-    """Returns a mapping of filename -> SHA-256 hash for every file in a directory."""
-    hashes = {}
-    for f in sorted(dir_path.glob("*")):
-        if f.is_file():
-            h = hashlib.sha256()
-            with open(f, "rb") as fh:
-                for chunk in iter(lambda: fh.read(1024 * 1024), b""):
-                    h.update(chunk)
-            hashes[f.name] = h.hexdigest()
-    return hashes
+from conftest import use_project_root
+from mutual_fund_ml.config import load_config
+from mutual_fund_ml.data_loading import load_raw_data
+from panel_checks import check_unique_panel_key
 
 
-def test_raw_file_immutability():
-    """Asserts that routine raw-data loading never mutates files under data/raw/."""
-    config = load_config()
-    raw_dir = get_resolved_path(config["paths"]["raw_data_dir"])
-
-    if not raw_dir.exists() or not any(raw_dir.glob("*")):
-        return  # No local proprietary raw data present (e.g. a clean clone) - nothing to guard.
-
-    before = _sha256_of_dir(raw_dir)
-
-    from mutual_fund_ml.data_loading import load_raw_data
-    load_raw_data()
-
-    after = _sha256_of_dir(raw_dir)
-
-    assert before == after, "Raw data files under data/raw/ were modified by a routine load operation!"
+def test_raw_file_immutability(project):
+    """Loading must not change the raw file, and nor must the fictional pipeline run."""
+    before = project.raw_hash() if project.is_local else project.original_hash
+    with use_project_root(project.root):
+        load_raw_data()
+    assert project.raw_hash() == before, "The raw data file was modified"
 
 
-def test_panel_key_uniqueness():
-    """Asserts the Scheme Name + TS_Month End composite panel key has zero duplicate rows."""
-    config = load_config()
-    raw_dir = get_resolved_path(config["paths"]["raw_data_dir"])
-    raw_path = raw_dir / config["paths"]["raw_filename"]
+def test_panel_key_uniqueness(project):
+    """Each fund has at most one row per month."""
+    check_unique_panel_key(project.raw())
 
-    if not raw_path.exists():
-        return  # No local proprietary raw data present - nothing to guard.
 
-    df_raw = pd.read_excel(raw_path, sheet_name="Rawdata")
-    dup_count = int(df_raw.duplicated(subset=["Scheme Name", "TS_Month End"]).sum())
-    assert dup_count == 0, f"Found {dup_count} duplicate Scheme Name + TS_Month End panel keys in raw data!"
+def test_duplicate_fund_month_is_caught(fictional_project):
+    df = fictional_project.raw()
+    with pytest.raises(AssertionError, match="duplicate fund-month"):
+        check_unique_panel_key(pd.concat([df, df.head(1)]))
 
 
 def test_forecasting_holdout_never_fit():
