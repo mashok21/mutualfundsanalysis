@@ -65,18 +65,13 @@ This evaluation used a **random 80/20 split** (5,422 test rows) on panel data wh
 
 ---
 
-## 3. Variance Decomposition & The Dominant Time Effect
+## 3. Variation Across Months and Schemes
 
-Panel diagnostics (`outputs/tables/panel_diagnostics.txt`; 27,107 observations, 516 unique schemes, 76 monthly periods, unbalanced panel):
+**Correction.** Earlier versions of this section gave shares of return variance for calendar month, scheme and category. Those figures are withdrawn. They divided the variance of group means by the variance of individual observations, which does not give additive shares in an unbalanced panel where category can be nested within scheme. See the [correction note](month_effect_methodology_correction.md).
 
-| Component | Value | Share of total variance |
-|---|---|---|
-| Overall variance (`Average`) | 19.069 | 100% |
-| Variance of month means | 18.655 | **97.8%** |
-| Between-scheme variance | 1.434 | 7.5% |
-| Category-mean variance | 0.071 | 0.37% |
+The panel has 27,107 observations of 516 schemes over 76 months and is unbalanced. The diagnostics now fit nested fixed-effects models and report R², adjusted R² and partial R² for month, scheme and category, together with a between-scheme and within-scheme split that does add up. No replacement figures are quoted here, because they have to come from a fresh run on the private dataset.
 
-Month-to-month variation explains essentially all of the spread in returns — "a rising tide lifts all boats." Which fund you hold explains a small fraction (~7.5%), and fund *category* explains almost nothing (<0.4%). This is independent corroboration of §2c: if cross-sectional fund attributes carry so little of the variance to begin with, no amount of structural feature engineering on those attributes should be expected to produce strong return forecasts — the negative-R² holdout result is the expected outcome given this decomposition, not an anomaly.
+Month indicators are expected to absorb common market movement. These are descriptive, in-sample associations. They do not explain why the forecasts failed, and the holdout result in §2c stands on its own.
 
 ---
 
@@ -132,7 +127,7 @@ This closes the artifact-identity gap without altering either mode's modeling lo
 | Project's own early 99.79% R² illusion (random split) | Confirmed superseded by chronological holdout |
 | Current explanatory PCA free of target leakage | Confirmed (25 features, verified) |
 | Forecasting-mode AR lag feature | Confirmed intentional, unchanged, not leakage |
-| Variance dominated by time, not fund attributes | Confirmed (97.8% vs. 7.5% vs. 0.37%) |
+| Shares of return variance by month, scheme and category | Withdrawn; method corrected (see §3) |
 | Artifact namespace collision between modes | Confirmed and fixed this cycle |
 | Frozen Jan–Apr 2026 holdout reused or retuned | Not reused; not retuned |
 

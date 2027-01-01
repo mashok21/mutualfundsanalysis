@@ -250,7 +250,7 @@ def run_model(mode="explanatory"):
         y_test = df_proc.loc[test_mask, "target"].values
 
         # Run panel diagnostics on clean dataset
-        panel_results = run_panel_diagnostics(df_raw, target_col="Average")
+        panel_results = run_panel_diagnostics(df_raw.drop_duplicates(), target_col="Average")
         tables_dir = get_resolved_path(config["paths"]["output_dir"]) / "tables"
         ensure_dir(tables_dir)
         save_panel_diagnostics(panel_results, tables_dir / "panel_diagnostics.txt")

@@ -53,8 +53,8 @@ styles = {
 # Each row: (Model / Methodology, Investor Takeaway)
 ROWS = [
     ("Pooled OLS Regression (Time Controls)",
-     "Calendar month explains <b>97.8%</b> of return variance; fund attributes explain under <b>7.5%</b>. "
-     "Favor low-cost passive or smart-beta exposure over tactical manager rotation."),
+     "Month indicators capture common market movement; scheme indicators capture lasting differences between "
+     "funds. These are in-sample associations, not causes or forecasts."),
     ("Principal Component Analysis (PCA)",
      "PC1 explains <b>48.65%</b> of structural variance, driven by portfolio concentration. Use it as a "
      "clean risk gauge, independent of return noise."),
