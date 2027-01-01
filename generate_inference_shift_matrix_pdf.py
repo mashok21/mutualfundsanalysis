@@ -1,4 +1,4 @@
-"""Generates the single-page Algorithmic Inference Shift Matrix PDF for the Investment Committee."""
+"""Generates the single-page Algorithmic Inference Shift Matrix PDF, a summary of every model tested."""
 import sys
 from pathlib import Path
 
@@ -25,7 +25,7 @@ OUTPUT_PATH = get_resolved_path("outputs/final_report") / "Algorithmic_Inference
 OUTPUT_PATH.parent.mkdir(parents=True, exist_ok=True)
 
 MARGIN = 0.5 * inch
-FOOTER_TEXT = "CONFIDENTIAL | FOR BOARD AND INVESTMENT COMMITTEE REVIEW ONLY | METRIC DECOUPLING RECONCILIATION"
+FOOTER_TEXT = "RESEARCH SUMMARY | NOT INVESTMENT ADVICE"
 
 styles = {
     "title": ParagraphStyle(
@@ -114,8 +114,7 @@ def build_pdf():
     story = []
     story.append(Paragraph("Algorithmic Inference Shift Matrix", styles["title"]))
     story.append(Paragraph(
-        "Every model run in this workspace, reconciled against verified pipeline outputs: "
-        "Investment Committee reference table",
+        "Every model run in this workspace, reconciled against verified pipeline outputs",
         styles["subtitle"],
     ))
 
